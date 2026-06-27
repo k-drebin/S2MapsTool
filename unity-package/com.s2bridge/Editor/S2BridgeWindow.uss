@@ -1,0 +1,336 @@
+/* S2 Bridge editor window — palette mirrors the standalone PyQt tool.
+   Black backdrop, crimson #c81228 accent. No emojis. */
+
+.root {
+    flex-grow: 1;
+    background-color: #040405;
+}
+
+/* ----------------------- HEADER ----------------------- */
+
+.header {
+    flex-direction: row;
+    align-items: center;
+    height: 46px;
+    padding-left: 18px;
+    padding-right: 18px;
+    background-color: #040405;
+    border-bottom-width: 1px;
+    border-bottom-color: #1e1e22;
+}
+.header-accent {
+    width: 3px;
+    height: 16px;
+    background-color: #c81228;
+    margin-right: 12px;
+    border-top-left-radius: 1px;
+    border-top-right-radius: 1px;
+    border-bottom-left-radius: 1px;
+    border-bottom-right-radius: 1px;
+}
+.header-title {
+    color: #f0f0f3;
+    font-size: 13px;
+    -unity-font-style: bold;
+    letter-spacing: 4px;
+}
+.header-version {
+    color: #808090;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+.flex-spacer { flex-grow: 1; }
+
+/* ----------------------- TAB BAR ----------------------- */
+
+.tabbar {
+    flex-direction: row;
+    background-color: #040405;
+    border-bottom-width: 1px;
+    border-bottom-color: #1e1e22;
+}
+.tab {
+    flex-grow: 1;
+    height: 38px;
+    background-color: #040405;
+    color: #808090;
+    border-width: 0;
+    border-bottom-width: 2px;
+    border-bottom-color: #040405;
+    -unity-font-style: bold;
+    font-size: 11px;
+    letter-spacing: 3px;
+    border-radius: 0;
+    margin: 0;
+    padding: 0;
+}
+.tab:hover {
+    background-color: #0c0c0e;
+    color: #f0f0f3;
+}
+.tab-active {
+    background-color: #0c0c0e;
+    color: #f0f0f3;
+    border-bottom-color: #c81228;
+}
+.tab-active:hover {
+    background-color: #0c0c0e;
+}
+
+/* ----------------------- CONTENT ----------------------- */
+
+.content {
+    flex-grow: 1;
+    padding-top: 18px;
+    padding-bottom: 18px;
+    padding-left: 22px;
+    padding-right: 22px;
+}
+.page {
+    flex-grow: 1;
+}
+.hidden {
+    display: none;
+}
+
+/* ----------------------- LABELS ----------------------- */
+
+.section-label {
+    color: #808090;
+    font-size: 9px;
+    -unity-font-style: bold;
+    letter-spacing: 3px;
+    margin-top: 2px;
+    margin-bottom: 8px;
+    -unity-text-align: middle-left;
+}
+.dim-label {
+    color: #535360;
+    font-size: 10px;
+    margin-top: 6px;
+    margin-bottom: 4px;
+    white-space: normal;
+}
+.status-label {
+    color: #808090;
+    font-size: 11px;
+    margin-top: 8px;
+    margin-bottom: 16px;
+    -unity-text-align: middle-left;
+}
+.status-ok    { color: #808090; }
+.status-warn  { color: #f01e37; }
+
+.help-text {
+    color: #808090;
+    font-size: 11px;
+    margin-bottom: 14px;
+    white-space: normal;
+}
+
+/* ----------------------- ROWS ----------------------- */
+
+.row {
+    flex-direction: row;
+    align-items: center;
+}
+.row.center { justify-content: center; }
+.row.gap { }
+.lighting-secondary-row {
+    margin-top: 8px;
+}
+.debug-row {
+    margin-top: 8px;
+}
+
+/* gap between siblings inside a .row */
+.row > * { margin-right: 8px; }
+.row > Button { margin-right: 8px; }
+
+/* ----------------------- INPUTS ----------------------- */
+
+.text-field {
+    flex-grow: 1;
+    height: 28px;
+    margin-right: 8px;
+}
+.text-field > .unity-base-text-field__input {
+    background-color: #141416;
+    color: #f0f0f3;
+    border-width: 1px;
+    border-color: #1e1e22;
+    border-left-width: 2px;
+    border-left-color: #8c0a1c;
+    border-radius: 3px;
+    padding-left: 10px;
+    padding-right: 10px;
+    font-size: 11px;
+    -unity-text-align: middle-left;
+}
+.text-field:focus > .unity-base-text-field__input {
+    border-color: #8c0a1c;
+    border-left-color: #c81228;
+}
+
+.dropdown {
+    height: 30px;
+    margin-bottom: 4px;
+}
+.dropdown > .unity-base-popup-field__input {
+    background-color: #141416;
+    color: #f0f0f3;
+    border-width: 1px;
+    border-color: #1e1e22;
+    border-left-width: 2px;
+    border-left-color: #8c0a1c;
+    border-radius: 3px;
+    padding-left: 12px;
+    padding-right: 8px;
+    font-size: 11px;
+    -unity-text-align: middle-left;
+}
+.dropdown > .unity-base-popup-field__input > .unity-base-popup-field__arrow {
+    -unity-background-image-tint-color: #c81228;
+}
+
+/* ----------------------- BUTTONS ----------------------- */
+
+.btn-primary {
+    height: 36px;
+    background-color: #c81228;
+    color: #ffffff;
+    border-width: 0;
+    border-radius: 3px;
+    -unity-font-style: bold;
+    font-size: 11px;
+    letter-spacing: 3px;
+    padding-left: 22px;
+    padding-right: 22px;
+    margin: 0;
+}
+.btn-primary:hover  { background-color: #f01e37; }
+.btn-primary:active { background-color: #8c0a1c; }
+.btn-primary:disabled {
+    background-color: #141416;
+    color: #353540;
+}
+
+.btn-import {
+    min-width: 240px;
+    height: 40px;
+}
+.btn-wind {
+    min-width: 180px;
+}
+.btn-setup {
+    min-width: 240px;
+}
+.btn-debug {
+    min-width: 132px;
+}
+
+/* "Disable Wind" sits next to "Enable Wind" — give it a darker, less-loud
+   look so the destructive action doesn't compete visually with the primary. */
+.btn-secondary-action {
+    background-color: #2e1018;
+    color: #f0f0f3;
+}
+.btn-secondary-action:hover  { background-color: #3a0810; color: #ffffff; }
+.btn-secondary-action:active { background-color: #1e0810; }
+
+.btn-secondary {
+    height: 28px;
+    min-width: 78px;
+    background-color: #141416;
+    color: #f0f0f3;
+    border-width: 1px;
+    border-color: #1e1e22;
+    border-radius: 3px;
+    -unity-font-style: normal;
+    font-size: 10px;
+    letter-spacing: 2px;
+    padding-left: 12px;
+    padding-right: 12px;
+    margin: 0;
+}
+.btn-secondary:hover {
+    background-color: #1a1a1d;
+    border-color: #8c0a1c;
+    color: #ffffff;
+}
+.btn-secondary:active {
+    background-color: #c81228;
+    color: #ffffff;
+}
+
+/* ----------------------- TOGGLE ----------------------- */
+
+.section-spacer {
+    height: 18px;
+}
+
+.toggle-row {
+    margin-top: 4px;
+    margin-bottom: 6px;
+}
+
+.toggle {
+    margin: 0;
+}
+.toggle > .unity-toggle__input {
+    flex-direction: row;
+    align-items: center;
+}
+.toggle .unity-toggle__checkmark {
+    width: 16px;
+    height: 16px;
+    background-color: #141416;
+    border-width: 1px;
+    border-color: #1e1e22;
+    border-radius: 3px;
+    margin-right: 8px;
+    -unity-background-image-tint-color: #c81228;
+}
+.toggle:checked .unity-toggle__checkmark {
+    background-color: #c81228;
+    border-color: #c81228;
+}
+.toggle .unity-toggle__text,
+.toggle .unity-base-field__label {
+    color: #f0f0f3;
+    font-size: 11px;
+    -unity-text-align: middle-left;
+    margin-left: 0;
+    padding: 0;
+    min-width: 0;
+}
+
+/* ---------------- BAKE QUALITY WINDOW ---------------- */
+
+.bake-quality-root {
+    min-width: 440px;
+    min-height: 282px;
+}
+.bake-quality-content {
+    padding-top: 20px;
+    padding-left: 24px;
+    padding-right: 24px;
+    padding-bottom: 20px;
+}
+.bake-quality-dropdown {
+    margin-bottom: 12px;
+}
+.bake-quality-description {
+    min-height: 44px;
+    margin-top: 2px;
+    margin-bottom: 0;
+}
+.bake-quality-actions {
+    margin-top: 18px;
+}
+.bake-quality-start {
+    min-width: 190px;
+}
+.bake-quality-cancel {
+    min-width: 120px;
+}

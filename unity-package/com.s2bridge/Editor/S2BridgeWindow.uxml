@@ -1,0 +1,123 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+
+  <ui:VisualElement name="root" class="root">
+
+    <!-- HEADER -->
+    <ui:VisualElement name="header" class="header">
+      <ui:VisualElement class="header-accent" />
+      <ui:Label text="S2 BRIDGE" class="header-title" />
+      <ui:VisualElement class="flex-spacer" />
+      <ui:Label name="header-version" text="v1.1.0" class="header-version" />
+    </ui:VisualElement>
+
+    <!-- TAB STRIP -->
+    <ui:VisualElement name="tabbar" class="tabbar">
+      <ui:Button name="tab-map"      text="MAP"      class="tab tab-active" />
+      <ui:Button name="tab-misc"     text="MISC"     class="tab" />
+      <ui:Button name="tab-settings" text="SETTINGS" class="tab" />
+    </ui:VisualElement>
+
+    <!-- CONTENT -->
+    <ui:VisualElement name="content" class="content">
+
+      <!-- MAP TAB -->
+      <ui:VisualElement name="page-map" class="page">
+
+        <ui:Label text="DECOMPILED ROOT" class="section-label" />
+        <ui:VisualElement class="row">
+          <ui:TextField name="decompiled-root" class="text-field" />
+          <ui:Button name="browse-root"  text="BROWSE"  class="btn-secondary" />
+          <ui:Button name="refresh-maps" text="REFRESH" class="btn-secondary" />
+        </ui:VisualElement>
+        <ui:Label name="map-status" text="" class="status-label" />
+
+        <ui:Label text="MAP" class="section-label" />
+        <ui:DropdownField name="map-dropdown" class="dropdown" />
+        <ui:Label name="map-path" text="" class="dim-label" />
+
+        <ui:VisualElement class="flex-spacer" />
+
+        <ui:VisualElement class="row center">
+          <ui:Button name="import-map" text="IMPORT MAP" class="btn-primary btn-import" />
+        </ui:VisualElement>
+
+      </ui:VisualElement>
+
+      <!-- MISC TAB -->
+      <ui:VisualElement name="page-misc" class="page hidden">
+
+        <ui:Label text="ACTIVE MAP" class="section-label" />
+        <ui:Label name="misc-map-path" text="" class="dim-label" />
+
+        <ui:VisualElement class="section-spacer" />
+
+        <ui:Label text="FOLIAGE WIND" class="section-label" />
+        <ui:Label class="help-text"
+                  text="Bulk-toggle the wind sway keyword on every cs2_foliage material in the project. Disable on lower-end machines if foliage shimmer is too expensive." />
+
+        <ui:VisualElement class="row center gap">
+          <ui:Button name="wind-enable"  text="ENABLE WIND"  class="btn-primary btn-wind" />
+          <ui:Button name="wind-disable" text="DISABLE WIND" class="btn-primary btn-wind btn-secondary-action" />
+        </ui:VisualElement>
+
+        <ui:Label text="LIGHTING BAKE" class="section-label" />
+        <ui:Label class="help-text"
+                  text="Use Realtime Lights to clear a bad bake and restore imported Source 2 lights. Bake Lighting opens a guarded Unity bake; use Low for the first stability test." />
+
+        <ui:VisualElement class="row center gap">
+          <ui:Button name="restore-realtime-lighting" text="REALTIME LIGHTS" class="btn-primary" />
+        </ui:VisualElement>
+        <ui:VisualElement class="row center gap lighting-secondary-row">
+          <ui:Button name="bake-lighting" text="BAKE LIGHTING" class="btn-primary" />
+          <ui:Button name="cancel-lighting-bake" text="CANCEL BAKE" class="btn-primary btn-secondary-action" />
+        </ui:VisualElement>
+
+        <ui:VisualElement class="section-spacer" />
+
+        <ui:Label text="ENVBLEND DEBUG" class="section-label" />
+        <ui:VisualElement class="row center gap debug-row">
+          <ui:Button name="debug-env-normal" text="NORMAL" class="btn-secondary btn-debug" />
+          <ui:Button name="debug-env-albedo" text="RAW ALBEDO" class="btn-secondary btn-debug" />
+          <ui:Button name="debug-env-vertex" text="VERTEX PAINT" class="btn-secondary btn-debug" />
+        </ui:VisualElement>
+        <ui:VisualElement class="row center gap debug-row">
+          <ui:Button name="debug-env-blend" text="BLEND MASK" class="btn-secondary btn-debug" />
+          <ui:Button name="debug-env-unlit" text="NO LIGHTING" class="btn-secondary btn-debug" />
+          <ui:Button name="debug-env-compensated" text="COMP ALBEDO" class="btn-secondary btn-debug" />
+        </ui:VisualElement>
+        <ui:VisualElement class="row center gap debug-row">
+          <ui:Button name="debug-env-report" text="REPORT" class="btn-secondary btn-debug" />
+        </ui:VisualElement>
+
+      </ui:VisualElement>
+
+      <!-- SETTINGS TAB -->
+      <ui:VisualElement name="page-settings" class="page hidden">
+
+        <ui:Label text="URP PIPELINE" class="section-label" />
+        <ui:Label class="help-text"
+                  text="Configure URP for CS2 maps: Forward+ rendering, HDR, additional light shadows, Linear color space. Run once per project before importing your first map." />
+        <ui:VisualElement class="row center">
+          <ui:Button name="configure-urp" text="CONFIGURE URP" class="btn-primary btn-setup" />
+        </ui:VisualElement>
+
+        <ui:VisualElement class="section-spacer" />
+
+        <ui:Label text="DIAGNOSTICS" class="section-label" />
+        <ui:Label class="help-text"
+                  text="Save importer warnings and info to a log file for debugging. The Console stays clean either way; hard errors still print to Console." />
+
+        <ui:VisualElement class="row toggle-row">
+          <ui:Toggle name="toggle-file-logs" label="Save Logs to File" class="toggle" />
+          <ui:VisualElement class="flex-spacer" />
+          <ui:Button name="open-log-folder" text="OPEN LOG FOLDER" class="btn-secondary" />
+        </ui:VisualElement>
+        <ui:Label name="log-file-path" text="" class="dim-label" />
+
+      </ui:VisualElement>
+
+    </ui:VisualElement>
+
+  </ui:VisualElement>
+
+</ui:UXML>

@@ -1,0 +1,119 @@
+# ============================================================
+# S2Bridge — repository .gitignore
+# ============================================================
+# Layout (single repo; no standalone/ subfolder split):
+#   .                 standalone Python tool source (built into S2MapsTool.exe)
+#   unity-package/    Unity bridge UPM payload, bundled into the .exe at
+#                     build time and synced into
+#                     <UnityProject>/Packages/com.s2bridge/ on demand.
+#
+# Windows-only project. We don't emit Mac / Linux noise so don't bother
+# ignoring it.
+# ============================================================
+
+
+# ---- Python build artifacts ------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+
+# ---- Virtual environments --------------------------------------------------
+# `Build EXE.bat` creates .venv/ on first run. Per-machine, never share.
+.venv/
+venv/
+env/
+ENV/
+
+
+# ---- PyInstaller build outputs ---------------------------------------------
+# The built .exe ships as a GitHub Release zip, never as a committed file.
+build/
+dist/
+*.spec.bak
+
+
+# ---- Tool runtime state (user-specific, NEVER commit) ----------------------
+# settings.json holds local paths to Source2Viewer-CLI, Blender, the user's
+# decompiled root, plus per-VPK pipeline stage state. Personal to the dev
+# machine — leaking it commits absolute Windows paths and may include a
+# Unity Project Folder pointing at unrelated work.
+settings.json
+exceptions.txt
+*.log
+
+# First-launch dependency-install sentinels (touched by the .bat launchers).
+.qt_deps_installed
+.deps_installed
+
+
+# ---- Auto-update staging (created at runtime by the in-app updater) -------
+update_staging/
+*.old
+
+
+# ---- Editors / IDEs --------------------------------------------------------
+.vscode/
+.idea/
+*.user
+*.suo
+*.userprefs
+
+
+# ---- Windows OS noise ------------------------------------------------------
+Thumbs.db
+desktop.ini
+ehthumbs.db
+$RECYCLE.BIN/
+
+
+# ---- Unity-side artifacts --------------------------------------------------
+# unity-package/ is a UPM package, NOT a Unity project. But if anyone ever
+# opens it in Unity by mistake (drops it into a project's Packages/ folder
+# and lets Unity touch it), Unity will spit out generated junk.
+#
+# CRITICAL: do NOT add a global `*.meta` rule. The .meta files inside
+# unity-package/ are GUID anchors — every material and prefab a downstream
+# user has saved against this package references those GUIDs. Lose them
+# and their projects pink-shader on the next package update. They MUST
+# stay tracked.
+unity-package/Library/
+unity-package/Temp/
+unity-package/Obj/
+unity-package/Logs/
+unity-package/UserSettings/
+unity-package/Build/
+unity-package/Builds/
+unity-package/MemoryCaptures/
+unity-package/*.csproj
+unity-package/*.sln
+unity-package/*.unityproj
+unity-package/*.tmp
+unity-package/sysinfo.txt
+unity-package/.vsconfig
+unity-package/Assembly-CSharp*.csproj
+
+
+# ---- Secrets ---------------------------------------------------------------
+.env
+.env.*
+*.key
+*.pem
+credentials*
+secrets*
+
+# ---- Local build/staging scratch -------------------------------------------
+# Created while assembling/test-building the standalone payload. The canonical
+# distributable is produced separately; do not commit machine-local staging trees.
+build-stage/
+dist-stage/
+build_log.txt
+
+# ---- Local settings backups -------------------------------------------------
+S2MapsTool.settings.runtime.backup.json
+settings.json.*
+*.backup

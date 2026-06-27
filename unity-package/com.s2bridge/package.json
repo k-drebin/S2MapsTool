@@ -1,0 +1,19 @@
+{
+  "name": "com.s2bridge",
+  "version": "1.1.0",
+  "displayName": "S2Bridge",
+  "description": "Unity-side importer for the S2Bridge standalone tool. Reconstructs CS2 / Source 2 maps in URP from the decompiled Adenex JSON contract.",
+  "unity": "6000.0",
+  "dependencies": {
+    "com.unity.render-pipelines.universal": "17.0.0"
+  },
+  "author": {
+    "name": "K. Drebin"
+  },
+  "keywords": [
+    "cs2",
+    "source2",
+    "importer",
+    "urp"
+  ]
+}

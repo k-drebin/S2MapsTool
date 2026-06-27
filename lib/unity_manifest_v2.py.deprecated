@@ -1,0 +1,246 @@
+"""
+Unity manifest emitter for CS2MapToolV2 (Stage 4).
+
+Reads the three JSON artifacts produced by `s2_main_importer.run()`:
+  - {map}_models.json      -> map/skybox/map_props/skybox_props model lists
+  - {map}_materials.json   -> per-vmat parsed shader params
+  - {map}_entity_data.json -> raw entity dump (lights, cables, props, sky)
+
+Plus the FBX folder created by `blender_script.py`, and emits a single
+`unity_manifest_v2.json` whose schema mirrors what Adenex's UE5 Script6
+spawn_entities/place_meshes_to_level functions consume — so the C# importer
+in CS2_URP/Assets/Editor/S2ImporterV2 has 1:1 access to the same data.
+
+Schema (top-level keys):
+  meta:        {map_name, scale, generator, version, created_at}
+  models:      [<ModelEntry>, ...]
+  materials:   {<vmat_path>: <flat parsed vmat dict>}
+  entities:    [<raw entity dict>, ...]   # full passthrough for C# filters
+  lights:      [<entity>, ...]            # filtered: light_*, env_deferred_*
+  cables:      [<entity>, ...]            # filtered: move_rope, keyframe_rope
+  probes:      [<entity>, ...]            # filtered: env_*_light_probe_volume
+  sky:         [<entity>, ...]            # filtered: skybox_reference, env_sky, sky_camera
+
+ModelEntry shape:
+  {
+    "fbx": "fbx/<filename>.fbx",
+    "category": "map" | "skybox" | "map_props" | "skybox_props",
+    "vmdl_path": "...",
+    "hex": "abcdef",
+    "is_aggregate": bool,
+    "is_skybox": bool,
+    "materials": [<vmat_path>, ...],
+    "model_materials": [...],   # full per-drawcall material list (verbatim)
+    "num_aggregate_meshes": int | null,
+    "num_lods": int,
+    "entity_instances": int,
+    "vwnod_instances": int,
+    "mesh_entries": [
+      {
+        "name": "...",            # FBX object/mesh name
+        "drawcall_index": int,
+        "material": [...],        # per-drawcall material(s)
+        "vwnod_tint_color": [r,g,b,a] | null,
+        "entity_tint_color": [r,g,b,a] | null,
+        "vwnod_transform": <matrix4x3 list> | null,
+        "entity_transform": <matrix4x3 list> | null,
+        "entity_data": [...],     # per-instance entity records (animname, etc.)
+        "layer_name": "..." | null,
+        "object_type_flags": <int> | null,
+        "overlay_render_order": <int> | null
+      },
+      ...
+    ]
+  }
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+import time
+from typing import Any, Callable, Dict, List, Optional
+
+try:
+    from . import adenexlib as adl  # type: ignore
+except ImportError:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import adenexlib as adl  # type: ignore
+
+CallbackT = Optional[Callable[[str], None]]
+
+MANIFEST_VERSION = 2
+
+# Entity classnames (mirrors Adenex Script6 spawn_entities switches)
+LIGHT_CLASSNAMES = {
+    "light_rect", "light_barn", "light_omni2", "light_omni",
+    "light_spot", "env_deferred_light_client_only",
+    "light_directional", "light_environment", "ent_dota_lightinfo",
+}
+CABLE_CLASSNAMES = {"move_rope", "keyframe_rope"}
+PROBE_CLASSNAMES = {
+    "env_combined_light_probe_volume",
+    "env_light_probe_volume",
+    "env_cubemap_box",
+    "env_cubemap",
+}
+SKY_CLASSNAMES = {
+    "skybox_reference", "env_sky", "sky_camera",
+}
+
+
+# ------------------------------------------------------------------------
+def _emit(callback: CallbackT, msg: str) -> None:
+    if callback:
+        callback(msg)
+    else:
+        print(msg)
+
+
+def _classify_category(model_section: str) -> tuple[str, bool]:
+    """Map Adenex's section key -> (category, is_skybox).
+    Section keys: map_models, skybox_models, map_props_models, skybox_props_models."""
+    is_skybox = model_section.startswith("skybox")
+    is_props = "props" in model_section
+    if is_skybox and is_props:
+        cat = "skybox_props"
+    elif is_skybox:
+        cat = "skybox"
+    elif is_props:
+        cat = "map_props"
+    else:
+        cat = "map"
+    return cat, is_skybox
+
+
+def _build_model_entries(models_data: Dict[str, Any], fbx_dir: str,
+                        callback: CallbackT) -> List[Dict[str, Any]]:
+    out: List[Dict[str, Any]] = []
+    sections = ("map_models", "skybox_models", "map_props_models", "skybox_props_models")
+
+    for section in sections:
+        category, is_skybox = _classify_category(section)
+        for model in models_data.get(section, []):
+            vmdl_path = model.get("vmdl_c_path", "")
+            hex_id = model.get("hex", "")
+            mesh_data = model.get("mesh_data") or []
+            num_agg = model.get("num_aggregate_meshes")
+            is_aggregate = num_agg is not None
+
+            # Each mesh_data item -> one Unity manifest entry, sharing the
+            # parent vmdl_path/hex but with its own FBX file (Blender exports
+            # one FBX per mesh in the joined output).
+            for mesh in mesh_data:
+                if not isinstance(mesh, dict):
+                    continue
+                name = str(mesh.get("name") or "").strip()
+                if not name:
+                    continue
+                fbx_basename = name if name.lower().endswith(".fbx") else f"{name}.fbx"
+                fbx_path = os.path.join(fbx_dir, fbx_basename)
+                if not os.path.isfile(fbx_path):
+                    # Mesh referenced in JSON but FBX missing on disk — skip
+                    # quietly; Stage 3 (Blender) likely failed for it.
+                    continue
+
+                entry = {
+                    "fbx": f"fbx/{fbx_basename}",
+                    "category": category,
+                    "is_skybox": is_skybox,
+                    "vmdl_path": vmdl_path,
+                    "hex": hex_id,
+                    "is_aggregate": is_aggregate,
+                    "materials": list(mesh.get("material") or []),
+                    "model_materials": list(model.get("model_materials") or []),
+                    "num_aggregate_meshes": num_agg,
+                    "num_lods": int(model.get("num_lods") or 0),
+                    "entity_instances": int(model.get("entity_instances") or 0),
+                    "vwnod_instances": int(model.get("vwnod_instances") or 0),
+                    "mesh_entries": [_mesh_entry_for_manifest(mesh)],
+                }
+                out.append(entry)
+
+    _emit(callback, f"[V2-manifest] Built {len(out)} model entries.")
+    return out
+
+
+def _mesh_entry_for_manifest(mesh: Dict[str, Any]) -> Dict[str, Any]:
+    """Pull the per-drawcall fields the Unity importer needs into a stable
+    shape. Verbatim values from Adenex's Blender output — no reshaping."""
+    keys = (
+        "name", "drawcall_index", "material",
+        "vwnod_tint_color", "entity_tint_color",
+        "vwnod_transform", "entity_transform",
+        "vwnod_skin", "entity_skin", "entity_data",
+        "object_type_flags", "overlay_render_order", "layer_name",
+        "source_drawcall_indices",
+    )
+    return {k: mesh.get(k) for k in keys if k in mesh}
+
+
+def _filter_entities(entities: List[Dict[str, Any]], classnames: set[str]) -> List[Dict[str, Any]]:
+    return [e for e in entities if isinstance(e, dict) and e.get("classname") in classnames]
+
+
+# ------------------------------------------------------------------------
+def emit_manifest(map_dir: str, map_name: str, fbx_dir: str,
+                  output_path: str, scale: float = 2.3,
+                  callback: CallbackT = None,
+                  textures_root: str = "") -> str:
+    """
+    Build the V2 Unity manifest from the artifacts in `map_dir`.
+    Returns the absolute path of the written manifest JSON.
+    """
+    models_path = os.path.join(map_dir, f"{map_name}_models.json")
+    materials_path = os.path.join(map_dir, f"{map_name}_materials.json")
+    entity_path = os.path.join(map_dir, f"{map_name}_entity_data.json")
+
+    for p in (models_path, materials_path, entity_path):
+        if not os.path.isfile(p):
+            raise FileNotFoundError(f"Required artifact missing: {p}")
+
+    _emit(callback, f"[V2-manifest] Reading artifacts from {map_dir}")
+
+    models_data = adl.load_json_file(models_path) or {}
+    materials_data = adl.load_json_file(materials_path) or {}
+    entity_data = adl.load_json_file(entity_path) or []
+
+    if not isinstance(entity_data, list):
+        # Defensive: Adenex saves entity_data as a list of dicts, but a
+        # corrupt run could return a dict. Coerce to empty rather than crash.
+        _emit(callback, f"[V2-manifest] WARNING: entity_data not a list ({type(entity_data).__name__}); ignoring.")
+        entity_data = []
+
+    model_entries = _build_model_entries(models_data, fbx_dir, callback)
+
+    manifest = {
+        "meta": {
+            "map_name": map_name,
+            "scale": scale,
+            "generator": "CS2MapToolV2",
+            "version": MANIFEST_VERSION,
+            "created_at": int(time.time()),
+            "fbx_root": "fbx",
+            # Absolute path to the decompiled-game root.  Texture paths inside
+            # `materials` are stored as `materials/<sub>/<file>` (no extension),
+            # and the C# importer joins them against this root + tries .png/.tga.
+            "textures_root": os.path.abspath(textures_root) if textures_root else "",
+        },
+        "models": model_entries,
+        "materials": materials_data,
+        "entities": entity_data,
+        "lights": _filter_entities(entity_data, LIGHT_CLASSNAMES),
+        "cables": _filter_entities(entity_data, CABLE_CLASSNAMES),
+        "probes": _filter_entities(entity_data, PROBE_CLASSNAMES),
+        "sky": _filter_entities(entity_data, SKY_CLASSNAMES),
+    }
+
+    _emit(callback, f"[V2-manifest] lights={len(manifest['lights'])}, "
+                    f"cables={len(manifest['cables'])}, probes={len(manifest['probes'])}, "
+                    f"sky={len(manifest['sky'])}, models={len(manifest['models'])}")
+
+    os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
+    adl.save_json(output_path, manifest)
+    _emit(callback, f"[V2-manifest] Wrote {output_path}")
+    return os.path.abspath(output_path)

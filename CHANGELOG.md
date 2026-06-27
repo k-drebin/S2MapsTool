@@ -1,5 +1,58 @@
 # Changelog
 
+## 1.0.1 — 2026-05-03
+
+Lighting + skybox + cable color fixes. Re-import any existing maps after
+updating the bundled S2Bridge package via Settings - no re-decompile needed.
+
+### Standalone tool
+
+- `env_sky.skyname` parser (Stage 1+2): strips the `resource_name:"..."`
+  wrapper that CS2 emits on some maps. Future decompiles of `de_inferno`,
+  `de_cache`, `de_nuke` (and any other map that hit the wrapper form) will
+  now produce a clean skyname so the Unity-side skybox import resolves
+  correctly. Existing JSONs work without re-decompile because the bridge
+  also strips defensively.
+
+### Unity bridge (`com.s2bridge`)
+
+- New `SetupRenderEnvironment` import phase. Every map now gets:
+  - Ambient + reflections driven from the env_sky cubemap (when present),
+    with a warm trilight fallback when not.
+  - Linear desert-haze fog (warm sand color, 80 to 1200 distance).
+  - A per-map `VolumeProfile` saved at
+    `Assets/CSGO/Maps/<map>/Lighting/<map>_volume.asset` containing
+    ACES tonemapping, ColorAdjustments (post-exposure +0.3, contrast +8,
+    saturation +5), Bloom (intensity 0.5, threshold 1.1), and Vignette
+    (intensity 0.18, smoothness 0.4).
+  - A `PostProcessing_Volume` Global Volume parented under the map root.
+- Defensive `SanitizeSkyname` in `ApplySkyboxFromEnvSky` strips the
+  `resource_name:"..."` wrapper at the C# layer too, so users with
+  pre-1.0.1 decompiles get the skybox without re-running Stage 1+2.
+- Cable color regression fix. Cables now render at the correct dark grey
+  (or per-rope tint) instead of white. Root cause: URP/Lit's `_BaseColor`
+  lives inside the SRP-Batcher `UnityPerMaterial` CBUFFER, and
+  `MaterialPropertyBlock` writes to that CBUFFER silently no-op on most
+  URP versions - every rope was rendering the shared material's default
+  white. Fix caches one `Material` per unique resolved color (dust2's 117
+  ropes collapse to a single grey material) with the color baked onto
+  `_BaseColor` directly.
+
+### Known issues (carried from 1.0.0)
+
+- Lighting parity is close to CS2 but not pixel-perfect; native CS2
+  lightmap atlas re-use is not yet wired (no Unity bake required for
+  acceptable results - the volume + cubemap + fog combo reads as "lit"
+  rather than raw albedo).
+- `de_cache` still has multiple post-import issues beyond the skybox
+  parser fix; `de_mirage` / `de_dust2` / `de_inferno` / `de_nuke` are
+  more reliable.
+- `func_*` props occasionally land at world origin instead of their
+  entity origin; diagnostic logging in place, will land in a follow-up.
+- Vertex tints packed in TEXCOORD_6 / TEXCOORD_7 not unpacked by the
+  cs2_* shader family; painted blend variations look flat until that
+  lands.
+
 ## 1.0.0 — 2026-05-02 (initial public release)
 
 First public test release. Standalone tool + Unity bridge ship as a single
