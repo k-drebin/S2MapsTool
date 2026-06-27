@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.1.0 - 2026-06-27
+
+Unity bridge and importer stability release. Existing users should install or
+update the bundled S2Bridge package from Settings, then refresh/reimport the
+affected map assets in Unity.
+
+### Standalone tool
+
+- Ships the full Unity bridge package source inside the release bundle so
+  the Settings tab can install/update `Packages/com.s2bridge` consistently.
+- Adds repo hygiene for release builds: generated build folders, local
+  settings, virtualenvs, and backup files are ignored.
+- Keeps the standalone and bundled bridge version gate at `1.1.0`.
+
+### Unity bridge (`com.s2bridge`)
+
+- Adds Unity 6 / URP 17 package compatibility for clustered light-loop shader
+  keywords and reflection-probe variants.
+- Hardens texture import for Unity 6 async imports and filename-token
+  linear/normal classification.
+- Improves CS2 light import by reading modern lumens/candelas before legacy
+  brightness values.
+- Fixes Inferno decal blend handling so masked/color overlays do not import
+  as black multiply decals.
+- Adds envblend material debug views and realtime compensation defaults for
+  diagnosing albedo, vertex paint, blend masks, and lighting compensation.
+- Persists the accepted `agg_c02442_0` Inferno floor fix in the importer:
+  keep `floor_03` texture routing and only adjust envblend scalar/color
+  values for the `floor_03` vertex-power clone.
+
 ## 1.0.1 — 2026-05-03
 
 Lighting + skybox + cable color fixes. Re-import any existing maps after

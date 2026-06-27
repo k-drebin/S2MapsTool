@@ -2,7 +2,7 @@
 
 Decompiles a CS2 (Counter-Strike 2) map VPK and reconstructs it inside Unity URP — meshes, materials, lights, light probes, cables, skybox. The Unity-side importer ships inside the standalone tool; you don't install it separately.
 
-> Status: **v1.0.1** — public testing release. Lighting parity and a few specific maps still rough; see [Known Issues](#known-issues).
+> Status: **v1.1.0** — public testing release. Lighting parity and a few specific maps still rough; see [Known Issues](#known-issues).
 
 > **Built on top of [Adenex](https://www.unrealengine.com/marketplace/en-US/profile/Adenex)'s S2 Maps Tool for Unreal Engine.** This Unity URP port exists only because URP is what I needed for cinematic work — see [Credits](#credits--acknowledgements).
 
@@ -22,7 +22,7 @@ Decompiles a CS2 (Counter-Strike 2) map VPK and reconstructs it inside Unity URP
 
 ### Tool
 
-1. Download `S2MapsTool-v1.0.1.zip` from the [Releases page](https://github.com/k-drebin/S2MapsTool/releases/latest).
+1. Download `S2MapsTool-v1.1.0.zip` from the [Releases page](https://github.com/theunrealforge/S2MapsTool/releases/latest).
 2. Unzip anywhere — keep the whole `S2MapsTool/` folder together (the `.exe` needs the sibling `_internal/` folder next to it).
 3. Double-click `S2MapsTool.exe`. Windows SmartScreen may flag the unsigned binary on first run — click "More info" → "Run anyway".
 4. **Settings** tab → fill in:
